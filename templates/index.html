@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau des dettes{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <section class="card">
+    <h2>Ajouter une dette</h2>
+    <form action="/add" method="post" class="form">
+      <input name="name" placeholder="Nom du débiteur" required />
+      <input name="amount" type="number" step="0.01" placeholder="Montant (ex: 100.00)" required />
+      <input name="description" placeholder="Description (optionnel)" />
+      <button class="btn" type="submit">Ajouter</button>
+    </form>
+  </section>
+
+  <section class="card wide">
+    <h2>Liste des dettes</h2>
+    <table class="debts-table">
+      <thead>
+        <tr>
+          <th>Nom</th><th>Reste à payer</th><th>Description</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for d in debts %}
+        <tr>
+          <td>{{ d.name }}</td>
+          <td>{{ '%.2f'|format(d.remaining) }}</td>
+          <td>{{ d.description or "-" }}</td>
+          <td>
+            <form action="/pay/{{ d._id }}" method="post" style="display:inline-flex; gap:6px; align-items:center;">
+              <input name="amount" type="number" step="0.01" placeholder="Montant payé" required />
+              <button class="btn small" type="submit">Payer</button>
+            </form>
+
+            <form action="/delete/{{ d._id }}" method="post" style="display:inline;">
+              <button class="btn small danger" type="submit" onclick="return confirm('Supprimer cette dette ?')">Suppr</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">Aucune dette pour l'instant.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}
